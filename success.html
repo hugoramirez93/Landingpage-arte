@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thank you — Atelier</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f6f2ec'/><text x='50' y='68' text-anchor='middle' font-family='Georgia,serif' font-size='72' font-style='italic' fill='%23b08a48'>A</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a href="/" class="logo">
+        <span class="logo-mark">A</span>
+        <span>Atelier</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="/#gallery">Collection</a></li>
+        <li><a href="/#story">About</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="/cart.html" class="cart-btn" aria-label="Cart">
+          <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="status-page">
+      <div class="status-card reveal visible">
+        <div class="status-icon success">✓</div>
+        <h1>Thank you for your order</h1>
+        <p>Your payment was received and the studio has been notified. A confirmation email is on its way, and we'll be in touch within two business days with shipping details.</p>
+        <div class="order-id" id="orderId" hidden>Order: —</div>
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+          <a href="/" class="btn btn-primary">Return to the gallery</a>
+          <a href="/#gallery" class="btn btn-ghost">Browse more works</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom" style="border: none; padding: 0;">
+        <p>© <span id="year"></span> Atelier. All works are original and copyrighted.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+    const params = new URLSearchParams(location.search);
+    const sessionId = params.get('session_id');
+    if (sessionId) {
+      const el = document.getElementById('orderId');
+      el.hidden = false;
+      el.textContent = 'Order: ' + sessionId;
+      fetch('/api/checkout/verify/' + encodeURIComponent(sessionId))
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.paid) {
+            try { localStorage.removeItem('atelier.cart.v1'); } catch (e) {}
+            if (data.email) {
+              el.textContent = 'Confirmation sent to ' + data.email;
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  </script>
+</body>
+</html>

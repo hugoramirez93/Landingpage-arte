@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Atelier — Original paintings from an independent artist. Curated works, shipped worldwide." />
+  <meta name="theme-color" content="#1a1814" />
+  <title>Atelier — Original Paintings & Fine Art</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f6f2ec'/><text x='50' y='68' text-anchor='middle' font-family='Georgia,serif' font-size='72' font-style='italic' fill='%23b08a48'>A</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles/main.css" />
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <nav class="nav container" aria-label="Main">
+      <a href="/" class="logo" aria-label="Atelier home">
+        <span class="logo-mark" aria-hidden="true">A</span>
+        <span>Atelier</span>
+      </a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="/#gallery">Collection</a></li>
+        <li><a href="/#story">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+        <li><a href="/admin/login.html" class="nav-cta-text">Admin</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="/cart.html" class="cart-btn" aria-label="Shopping cart" id="cartBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span class="cart-count" id="cartCount" hidden>0</span>
+        </a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-content">
+            <span class="eyebrow reveal">New collection · Spring 2026</span>
+            <h1 class="reveal">Original paintings, <em>crafted</em> with intent.</h1>
+            <p class="hero-lead reveal">A small studio working at the meeting point of light, color, and quiet drama. Each piece is made by hand, signed, and shipped from the atelier to your wall.</p>
+            <div class="hero-actions reveal">
+              <a href="#gallery" class="btn btn-primary btn-lg">Explore the collection</a>
+              <a href="#story" class="btn btn-ghost">About the artist</a>
+            </div>
+            <div class="hero-meta reveal">
+              <div class="hero-meta-item">
+                <strong>120+</strong>
+                <span>Works created</span>
+              </div>
+              <div class="hero-meta-item">
+                <strong>18</strong>
+                <span>Countries shipped</span>
+              </div>
+              <div class="hero-meta-item">
+                <strong>100%</strong>
+                <span>Original & signed</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-visual reveal">
+            <img id="heroImage" src="https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=1200&q=85&auto=format&fit=crop" alt="Featured painting" />
+            <div class="hero-visual-frame" aria-hidden="true"></div>
+            <div class="hero-visual-caption" id="heroCaption">
+              <strong>Featured work</strong>
+              <span>Loading…</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gallery" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">The Collection</span>
+          <h2>Paintings available now</h2>
+          <p>Each piece is one of a kind. When it's sold, it's gone — we don't make reproductions.</p>
+        </div>
+        <div class="gallery-filters reveal" role="tablist" aria-label="Filter paintings">
+          <button class="filter-btn active" data-filter="all" type="button">All works</button>
+          <button class="filter-btn" data-filter="featured" type="button">Featured</button>
+          <button class="filter-btn" data-filter="available" type="button">Available</button>
+        </div>
+        <div class="gallery-grid" id="galleryGrid">
+          <div class="empty-state">Loading the collection…</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="story" class="story">
+      <div class="container">
+        <div class="story-grid">
+          <div class="story-image reveal">
+            <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=900&q=80&auto=format&fit=crop" alt="The artist's studio" />
+          </div>
+          <div class="story-content reveal">
+            <span class="eyebrow">The Atelier</span>
+            <h2>A studio built on slow looking.</h2>
+            <p>For the past decade, the studio has worked in oil, acrylic, and mixed media — chasing the moment when a painting begins to breathe on its own. Every canvas begins with a question, never a plan.</p>
+            <blockquote class="story-quote">"I don't paint what I see. I paint the way something feels once you've sat with it long enough."</blockquote>
+            <p>Works are shipped unframed unless otherwise noted, carefully packaged, and insured door-to-door. A signed certificate of authenticity accompanies every painting.</p>
+            <a href="#gallery" class="btn btn-gold">Browse the collection</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="cta-section">
+      <div class="container">
+        <div class="reveal">
+          <span class="eyebrow">Get in touch</span>
+          <h2>Considering a piece for your wall?</h2>
+          <p>For commissions, framing questions, or to arrange a private viewing, write to us at <a href="mailto:hello@atelier.art" style="color: var(--c-gold); font-weight: 500;">hello@atelier.art</a>.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="logo">
+            <span class="logo-mark">A</span>
+            <span>Atelier</span>
+          </a>
+          <p>An independent studio selling original paintings directly to collectors worldwide.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Collection</h4>
+          <ul>
+            <li><a href="/#gallery">All works</a></li>
+            <li><a href="/#gallery" data-filter="featured">Featured</a></li>
+            <li><a href="/#story">About the studio</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <ul>
+            <li><a href="mailto:hello@atelier.art">Contact</a></li>
+            <li><a href="#">Shipping</a></li>
+            <li><a href="#">Returns</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Studio</h4>
+          <ul>
+            <li><a href="#">Press</a></li>
+            <li><a href="#">Press kit</a></li>
+            <li><a href="/admin/login.html">Admin</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© <span id="year"></span> Atelier. All works are original and copyrighted.</p>
+        <p><a href="#">Privacy</a> · <a href="#">Terms</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="productModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" role="document">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+      <div class="modal-image">
+        <img id="modalImage" src="" alt="" />
+      </div>
+      <div class="modal-body">
+        <span class="eyebrow">Original painting</span>
+        <h2 id="modalTitle"></h2>
+        <p class="price" id="modalPrice"></p>
+        <p class="description" id="modalDescription"></p>
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: auto;">
+          <div class="qty-control" role="group" aria-label="Quantity">
+            <button type="button" id="qtyMinus" aria-label="Decrease">−</button>
+            <input type="number" id="qtyInput" value="1" min="1" max="10" />
+            <button type="button" id="qtyPlus" aria-label="Increase">+</button>
+          </div>
+          <button class="btn btn-primary" id="modalAddToCart" type="button">Add to cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/scripts/cart.js"></script>
+  <script src="/scripts/main.js"></script>
+</body>
+</html>

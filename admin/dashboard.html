@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Atelier Admin</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231a1814'/><text x='50' y='68' text-anchor='middle' font-family='Georgia,serif' font-size='72' font-style='italic' fill='%23b08a48'>A</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <div class="mobile-header">
+    <div class="brand" style="color:#fff; font-family:'Cormorant Garamond', Georgia, serif; font-size: 1.2rem; display:flex; align-items:center; gap:8px;">
+      <span class="brand-mark" style="width:28px;height:28px;font-size:0.85rem;">A</span>
+      Atelier Admin
+    </div>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Menu"><span></span></button>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="brand-mark">A</span>
+        <span>Atelier</span>
+      </div>
+      <nav>
+        <a href="#" class="active" data-nav="products">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          Products
+        </a>
+        <a href="/" target="_blank">
+          <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          View gallery
+        </a>
+      </nav>
+      <div class="user">
+        <div class="user-avatar" id="userAvatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="userName">Admin</div>
+          <div class="user-role">Administrator</div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" type="button" title="Sign out">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1>Collection</h1>
+          <div class="subtitle" id="subtitle">Loading…</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="addProductBtn" type="button">
+            <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            New painting
+          </button>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Total works</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-foot">In the collection</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Available</div>
+          <div class="stat-value" id="statAvailable">0</div>
+          <div class="stat-foot">Listed for sale</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Featured</div>
+          <div class="stat-value" id="statFeatured">0</div>
+          <div class="stat-foot">Highlighted on home</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Catalog value</div>
+          <div class="stat-value" id="statValue">€0</div>
+          <div class="stat-foot">Total list price</div>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="searchInput" placeholder="Search paintings by name or description…" />
+        </div>
+        <button class="filter-pill active" data-filter="all" type="button">All</button>
+        <button class="filter-pill" data-filter="available" type="button">Available</button>
+        <button class="filter-pill" data-filter="featured" type="button">Featured</button>
+        <button class="filter-pill" data-filter="unavailable" type="button">Hidden</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 50%;">Painting</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody">
+            <tr><td colspan="4" class="empty-row">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="productModal" aria-hidden="true">
+    <div class="modal" role="document">
+      <div class="modal-header">
+        <h2 id="modalTitle">New painting</h2>
+        <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+      </div>
+      <form id="productForm" novalidate>
+        <div class="modal-body">
+          <input type="hidden" name="id" id="formId" />
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="name">Name *</label>
+              <input type="text" id="name" name="name" required maxlength="200" />
+              <div class="error" data-error="name"></div>
+            </div>
+            <div class="form-field full">
+              <label for="description">Description</label>
+              <textarea id="description" name="description" maxlength="5000" placeholder="Technique, dimensions, year, materials…"></textarea>
+              <div class="error" data-error="description"></div>
+            </div>
+            <div class="form-field">
+              <label for="price">Price (€) *</label>
+              <input type="number" id="price" name="price" step="0.01" min="0" required />
+              <div class="error" data-error="price"></div>
+            </div>
+            <div class="form-field">
+              <label for="currency">Currency</label>
+              <select id="currency" name="currency">
+                <option value="eur">EUR (€)</option>
+                <option value="usd">USD ($)</option>
+                <option value="gbp">GBP (£)</option>
+              </select>
+            </div>
+            <div class="form-field full">
+              <label>Image</label>
+              <div class="image-uploader" id="imageUploader">
+                <input type="file" id="imageFile" accept="image/jpeg,image/png,image/webp,image/gif" />
+                <label for="imageFile" class="upload-label">
+                  <strong>Click to upload</strong> or paste an image URL below.<br>
+                  JPG, PNG, WEBP · max 8 MB
+                </label>
+              </div>
+              <input type="url" id="imageUrl" name="imageUrl" placeholder="https://…" style="margin-top:8px; padding:9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); outline: none;" />
+              <div class="image-preview" id="imagePreview" hidden>
+                <img id="imagePreviewImg" src="" alt="" />
+                <span class="url-text" id="imagePreviewText"></span>
+                <button type="button" class="icon-btn danger" id="clearImage" title="Remove image" aria-label="Remove image">
+                  <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+                </button>
+              </div>
+              <div class="error" data-error="imageUrl"></div>
+            </div>
+            <div class="form-field">
+              <div class="checkbox-row">
+                <input type="checkbox" id="available" name="available" checked />
+                <label for="available">Available for sale</label>
+              </div>
+            </div>
+            <div class="form-field">
+              <div class="checkbox-row">
+                <input type="checkbox" id="featured" name="featured" />
+                <label for="featured">Feature on home page</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save painting</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="/admin/admin.js"></script>
+</body>
+</html>
