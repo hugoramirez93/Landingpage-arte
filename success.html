@@ -52,6 +52,7 @@
     </div>
   </footer>
 
+  <script src="/scripts/cart.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
     const params = new URLSearchParams(location.search);
@@ -64,9 +65,12 @@
         .then((r) => r.json())
         .then((data) => {
           if (data.paid) {
-            try { localStorage.removeItem('atelier.cart.v1'); } catch (e) {}
+            if (typeof Cart !== 'undefined') Cart.clear();
+            if (data.orderNumber) {
+              el.textContent = 'Order ' + data.orderNumber;
+            }
             if (data.email) {
-              el.textContent = 'Confirmation sent to ' + data.email;
+              el.textContent += ' · Confirmation sent to ' + data.email;
             }
           }
         })

@@ -32,27 +32,53 @@ function init() {
       created_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
 
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      email TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'client',
+      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
     CREATE TABLE IF NOT EXISTS sessions (
       id TEXT PRIMARY KEY,
-      admin_id INTEGER NOT NULL,
+      admin_id INTEGER,
+      user_id INTEGER,
       expires_at TEXT NOT NULL,
-      FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE CASCADE
+      FOREIGN KEY (admin_id) REFERENCES admins(id) ON DELETE CASCADE,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     );
 
     CREATE TABLE IF NOT EXISTS orders (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      order_number TEXT NOT NULL UNIQUE,
       stripe_session_id TEXT NOT NULL UNIQUE,
       customer_email TEXT,
       total_cents INTEGER NOT NULL,
       currency TEXT NOT NULL,
       status TEXT NOT NULL DEFAULT 'pending',
       items_json TEXT NOT NULL,
-      created_at TEXT NOT NULL DEFAULT (datetime('now'))
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
     );
 
     CREATE INDEX IF NOT EXISTS idx_products_available ON products(available);
     CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
+    CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
   `);
+
+  // Migrate existing sessions table if needed
+  try {
+    db.exec(`ALTER TABLE sessions ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE CASCADE`);
+  } catch (_) {}
+  try {
+    db.exec(`ALTER TABLE orders ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL`);
+  } catch (_) {}
+  try {
+    db.exec(`ALTER TABLE orders ADD COLUMN order_number TEXT`);
+  } catch (_) {}
 
   ensureAdmin();
 }

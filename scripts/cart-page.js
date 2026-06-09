@@ -93,7 +93,6 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Checkout failed');
-      Cart.clear();
       window.location.href = data.url;
     } catch (err) {
       showToast(err.message || 'Could not start checkout');

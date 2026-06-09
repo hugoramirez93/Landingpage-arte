@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account — Atelier</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f6f2ec'/><text x='50' y='68' text-anchor='middle' font-family='Georgia,serif' font-size='72' font-style='italic' fill='%23b08a48'>A</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/account/account.css" />
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <div class="brand">
+        <span class="brand-mark">A</span>
+        <span>Atelier</span>
+      </div>
+      <h1>Create your account</h1>
+      <p class="subtitle">Join the collectors' circle and track your orders.</p>
+      <form id="registerForm" class="form" novalidate>
+        <div id="formError" class="form-error" hidden></div>
+        <input type="text" name="name" placeholder="Full name" autocomplete="name" required minlength="1" maxlength="100" />
+        <input type="email" name="email" placeholder="Email" autocomplete="email" required />
+        <input type="password" name="password" placeholder="Password (min 6 characters)" autocomplete="new-password" required minlength="6" maxlength="200" />
+        <button type="submit" class="btn btn-primary btn-block" id="submitBtn">Create account</button>
+      </form>
+      <p class="foot">Already have an account? <a href="/account/login.html">Sign in</a></p>
+      <a href="/" class="back-link">← Back to the gallery</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const form = document.getElementById('registerForm');
+      const err = document.getElementById('formError');
+      const btn = document.getElementById('submitBtn');
+
+      fetch('/api/auth/me').then(r => r.json()).then(d => {
+        if (d.authenticated) location.href = '/account/dashboard.html';
+      }).catch(() => {});
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        err.hidden = true;
+        const data = Object.fromEntries(new FormData(form));
+        if (!data.name || !data.email || !data.password) {
+          err.textContent = 'All fields are required.';
+          err.hidden = false;
+          return;
+        }
+        if (data.password.length < 6) {
+          err.textContent = 'Password must be at least 6 characters.';
+          err.hidden = false;
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = 'Creating account…';
+        try {
+          const res = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(data),
+          });
+          const json = await res.json();
+          if (!res.ok) {
+            err.textContent = json.errors ? json.errors.map(e => e.msg).join('. ') : json.error || 'Could not create account.';
+            err.hidden = false;
+            btn.disabled = false;
+            btn.textContent = 'Create account';
+            return;
+          }
+          location.href = '/account/dashboard.html';
+        } catch (e2) {
+          err.textContent = 'Network error. Please try again.';
+          err.hidden = false;
+          btn.disabled = false;
+          btn.textContent = 'Create account';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -12,6 +12,7 @@ const productsRouter = require('./routes/products');
 const authRouter = require('./routes/auth');
 const uploadRouter = require('./routes/upload');
 const checkoutRouter = require('./routes/checkout');
+const ordersRouter = require('./routes/orders');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 4242;
@@ -31,6 +32,7 @@ app.use('/api/products', productsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/upload', uploadRouter);
 app.use('/api/checkout', checkoutRouter);
+app.use('/api/orders', ordersRouter);
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, env: process.env.NODE_ENV || 'development' }));
 
@@ -54,3 +56,5 @@ app.listen(PORT, () => {
   console.log(`     → http://localhost:${PORT}`);
   console.log(`     Admin: http://localhost:${PORT}/admin/login.html\n`);
 });
+
+module.exports = app;

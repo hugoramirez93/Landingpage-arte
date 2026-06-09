@@ -170,6 +170,25 @@
     closeModal();
   });
 
+  // Buy now
+  document.getElementById('modalBuyNow').addEventListener('click', () => {
+    if (!currentModalProduct) return;
+    const qty = Math.max(1, Number(qtyInput.value) || 1);
+    Cart.add(currentModalProduct, qty);
+    closeModal();
+    window.location.href = '/cart.html';
+  });
+
+  // Auth nav
+  fetch('/api/auth/me').then(r => r.json()).then(d => {
+    const el = document.getElementById('navAccount');
+    if (!el) return;
+    if (d.authenticated) {
+      el.textContent = d.role === 'admin' ? 'Dashboard' : 'My account';
+      el.href = d.role === 'admin' ? '/admin/dashboard.html' : '/account/dashboard.html';
+    }
+  }).catch(() => {});
+
   // Helpers
   function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

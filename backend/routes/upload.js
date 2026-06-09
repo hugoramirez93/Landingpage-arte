@@ -3,7 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { requireAuth } = require('../middleware/auth');
+const { requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -29,7 +29,7 @@ const upload = multer({
   },
 });
 
-router.post('/image', requireAuth, (req, res) => {
+router.post('/image', requireAdmin, (req, res) => {
   upload.single('image')(req, res, (err) => {
     if (err) {
       const status = err.code === 'LIMIT_FILE_SIZE' ? 413 : 400;

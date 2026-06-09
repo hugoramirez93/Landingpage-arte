@@ -15,7 +15,7 @@
   fetch(`${API}/auth/me`, { credentials: 'include' })
     .then((r) => r.json())
     .then((d) => {
-      if (!d.authenticated) {
+      if (!d.authenticated || d.role !== 'admin') {
         location.href = '/admin/login.html';
       } else {
         document.getElementById('userName').textContent = d.username || 'Admin';

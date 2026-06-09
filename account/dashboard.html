@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My account — Atelier</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23f6f2ec'/><text x='50' y='68' text-anchor='middle' font-family='Georgia,serif' font-size='72' font-style='italic' fill='%23b08a48'>A</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/account/account.css" />
+</head>
+<body>
+  <div class="page">
+    <div class="dashboard">
+      <div class="dash-header">
+        <a href="/" class="brand">
+          <span class="brand-mark">A</span>
+          <span>Atelier</span>
+        </a>
+        <div class="dash-user">
+          <span id="userEmail" class="dash-email"></span>
+          <button id="logoutBtn" class="btn btn-sm btn-ghost" type="button">Sign out</button>
+        </div>
+      </div>
+
+      <h1>My orders</h1>
+      <p class="subtitle" id="ordersSubtitle">Loading your orders…</p>
+
+      <div id="ordersList">
+        <div class="loading">Loading…</div>
+      </div>
+
+      <a href="/" class="back-link" style="margin-top: 32px; display: inline-block;">← Back to the gallery</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const ordersList = document.getElementById('ordersList');
+      const subtitle = document.getElementById('ordersSubtitle');
+
+      function formatMoney(cents, currency) {
+        const v = (cents / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const s = { EUR: '€', USD: '$', GBP: '£' }[currency.toUpperCase()] || '';
+        return currency.toUpperCase() === 'EUR' ? `${s}${v}` : `${s}${v}`;
+      }
+
+      function escapeHtml(s) {
+        return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      fetch('/api/auth/me', { credentials: 'include' })
+        .then(r => r.json())
+        .then(d => {
+          if (!d.authenticated) {
+            location.href = '/account/login.html';
+            return;
+          }
+          if (d.role === 'admin') {
+            location.href = '/admin/dashboard.html';
+            return;
+          }
+          document.getElementById('userEmail').textContent = d.name || d.username;
+          loadOrders();
+        })
+        .catch(() => { location.href = '/account/login.html'; });
+
+      document.getElementById('logoutBtn').addEventListener('click', async () => {
+        await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+        location.href = '/';
+      });
+
+      async function loadOrders() {
+        try {
+          const res = await fetch('/api/orders', { credentials: 'include' });
+          const orders = await res.json();
+          if (!orders.length) {
+            ordersList.innerHTML = '<div class="empty">You haven\'t placed any orders yet. <a href="/">Browse the collection</a></div>';
+            subtitle.textContent = 'No orders yet.';
+            return;
+          }
+          subtitle.textContent = `${orders.length} order${orders.length === 1 ? '' : 's'}`;
+          ordersList.innerHTML = orders.map(o => `
+            <div class="order-card">
+              <div class="order-header">
+                <span class="order-number">${escapeHtml(o.orderNumber)}</span>
+                <span class="order-status status-${escapeHtml(o.status)}">${escapeHtml(o.status)}</span>
+              </div>
+              <div class="order-body">
+                <span class="order-date">${new Date(o.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+                <span class="order-total">${formatMoney(o.totalCents, o.currency)}</span>
+              </div>
+              <div class="order-items">
+                ${o.items.map(i => `
+                  <div class="order-item">
+                    <span>${escapeHtml(i.name || 'Item #' + i.id)}</span>
+                    <span>×${i.quantity}</span>
+                  </div>
+                `).join('')}
+              </div>
+              ${o.customerEmail ? `<div class="order-email">Confirmation sent to ${escapeHtml(o.customerEmail)}</div>` : ''}
+            </div>
+          `).join('');
+        } catch (err) {
+          ordersList.innerHTML = '<div class="empty">Could not load orders. Please try again later.</div>';
+          subtitle.textContent = 'Could not load orders.';
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

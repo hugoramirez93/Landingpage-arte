@@ -1,14 +1,23 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const Stripe = require('stripe');
+const crypto = require('crypto');
 const { db } = require('../db');
+const { getSession } = require('../middleware/auth');
 
+const APP_NAME = 'ATL';
 const router = express.Router();
 
 function getStripe() {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key || key.includes('replace_me')) return null;
   return new Stripe(key, { apiVersion: '2024-09-30.acacia' });
+}
+
+function generateOrderNumber() {
+  const ts = Date.now().toString(36).toUpperCase();
+  const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return `${APP_NAME}-${ts}-${rand}`;
 }
 
 router.post('/create-session', [
@@ -63,17 +72,29 @@ router.post('/create-session', [
       },
     });
 
+    // Check for logged-in user
+    const sid = req.cookies?.sid;
+    const sessionData = getSession(sid);
+    const userId = sessionData && !sessionData.admin_id ? sessionData.user_id : null;
+
+    const orderNumber = generateOrderNumber();
+
     db.prepare(`
-      INSERT INTO orders (stripe_session_id, total_cents, currency, status, items_json)
-      VALUES (?, ?, ?, 'pending', ?)
+      INSERT INTO orders (user_id, order_number, stripe_session_id, total_cents, currency, status, items_json)
+      VALUES (?, ?, ?, ?, ?, 'pending', ?)
     `).run(
+      userId,
+      orderNumber,
       session.id,
       lineItems.reduce((s, li) => s + li.price_data.unit_amount * li.quantity, 0),
       (dbProducts[0].currency || 'eur').toLowerCase(),
-      JSON.stringify(items)
+      JSON.stringify(items.map((i) => {
+        const p = dbProducts.find((d) => d.id === i.id);
+        return { id: i.id, name: p?.name, quantity: i.quantity, priceCents: p?.price_cents };
+      }))
     );
 
-    res.json({ id: session.id, url: session.url });
+    res.json({ id: session.id, url: session.url, orderNumber });
   } catch (err) {
     console.error('Stripe error:', err);
     res.status(500).json({ error: 'Could not create checkout session' });
@@ -95,6 +116,7 @@ router.get('/verify/:sessionId', async (req, res) => {
       email: session.customer_details?.email || null,
       amountTotal: session.amount_total,
       currency: session.currency,
+      orderNumber: order?.order_number || null,
     });
   } catch (err) {
     res.status(404).json({ error: 'Session not found' });

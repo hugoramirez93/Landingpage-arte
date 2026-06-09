@@ -1,7 +1,7 @@
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const { db } = require('../db');
-const { requireAuth } = require('../middleware/auth');
+const { requireAdmin } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -50,7 +50,7 @@ const validate = [
   body('featured').optional().customSanitizer(v => v === 'on' || v === true || v === '1' || v === 1 || v === 'true'),
 ];
 
-router.post('/', requireAuth, validate, (req, res) => {
+router.post('/', requireAdmin, validate, (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
   const { name, description = '', price, currency = 'eur', imageUrl = '', available = true, featured = false } = req.body;
@@ -63,7 +63,7 @@ router.post('/', requireAuth, validate, (req, res) => {
   res.status(201).json(rowToProduct(row));
 });
 
-router.put('/:id', requireAuth, validate, (req, res) => {
+router.put('/:id', requireAdmin, validate, (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
   const existing = db.prepare('SELECT id FROM products WHERE id = ?').get(req.params.id);
@@ -80,7 +80,7 @@ router.put('/:id', requireAuth, validate, (req, res) => {
   res.json(rowToProduct(row));
 });
 
-router.patch('/:id', requireAuth, [
+router.patch('/:id', requireAdmin, [
   body('available').optional().isBoolean(),
   body('featured').optional().isBoolean(),
 ], (req, res) => {
@@ -106,7 +106,7 @@ router.patch('/:id', requireAuth, [
   res.json(rowToProduct(row));
 });
 
-router.delete('/:id', requireAuth, (req, res) => {
+router.delete('/:id', requireAdmin, (req, res) => {
   const result = db.prepare('DELETE FROM products WHERE id = ?').run(req.params.id);
   if (!result.changes) return res.status(404).json({ error: 'Not found' });
   res.status(204).end();

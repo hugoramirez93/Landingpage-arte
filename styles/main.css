@@ -855,6 +855,33 @@ section { padding: 96px 0; }
 }
 
 /* Responsive */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; }
+  .product-card:hover { transform: none; }
+  .product-card:hover .product-card-image img { transform: none; }
+}
+
+@media (hover: hover) {
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+  }
+  .product-card:hover .product-card-image img { transform: scale(1.04); }
+}
+
+@media (min-width: 1440px) {
+  :root { --container: 1400px; --gutter: 48px; }
+  .hero { padding: 120px 0 80px; }
+  .hero-grid { gap: 80px; }
+  section { padding: 120px 0; }
+  .gallery-grid { gap: 48px 40px; }
+}
+
 @media (max-width: 1024px) {
   :root { --gutter: 24px; }
   .hero-grid, .story-grid, .cart-layout { grid-template-columns: 1fr; gap: 48px; }
@@ -895,4 +922,27 @@ section { padding: 96px 0; }
   .modal-body { padding: 24px; }
   .modal-body h2 { font-size: 1.6rem; }
   .summary-row.total { font-size: 1.2rem; }
+  .gallery-filters { gap: 12px; }
+  .filter-btn { font-size: 0.78rem; padding: 6px 2px; }
+  .cta-section h2 { font-size: 1.8rem; }
+}
+
+@media (max-width: 480px) {
+  :root { --gutter: 16px; }
+  .hero { padding: 40px 0 32px; }
+  .hero h1 { font-size: clamp(2rem, 8vw, 2.5rem); }
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { width: 100%; }
+  .gallery-grid { gap: 24px; }
+  .product-card-body { padding: 16px 4px 4px; }
+  .product-card-name { font-size: 1.1rem; }
+  .modal { margin: 0; border-radius: 0; max-height: 100vh; }
+  .modal-overlay { padding: 0; align-items: flex-end; }
+  .modal-body { padding: 16px; }
+  .modal-body h2 { font-size: 1.3rem; }
+  .modal-body .price { font-size: 1.2rem; }
+  .cart-layout { gap: 32px; }
+  .cart-summary { padding: 20px; }
+  .cart-summary h3 { font-size: 1.2rem; }
+  .status-card h1 { font-size: 1.8rem; }
 }
